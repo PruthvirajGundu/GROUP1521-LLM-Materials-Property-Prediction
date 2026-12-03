@@ -7,13 +7,13 @@
 
     <title>CRYSTAL AI</title>
 
+    <!-- CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
     <!-- NAVBAR -->
-
     <nav class="navbar">
 
         <h2 class="logo">✦ CRYSTAL <span>AI</span></h2>
@@ -29,7 +29,6 @@
 
 
     <!-- FIRST SCREEN -->
-
     <section class="hero" id="prediction">
 
         <h1>
@@ -45,8 +44,7 @@
     </section>
 
 
-    <!-- SECOND SCREEN - MATERIAL EXPLORER -->
-
+    <!-- MATERIAL EXPLORER -->
     <section class="material-explorer-section">
 
         <div class="material-explorer">
@@ -60,7 +58,6 @@
 
 
             <!-- CHEMICAL FORMULA -->
-
             <label for="formula">Enter Chemical Formula</label>
 
             <input
@@ -71,28 +68,27 @@
 
 
             <!-- PROPERTY SELECTION -->
-
             <h3 class="property-heading">Select Property</h3>
 
             <div class="property-buttons">
 
-                <button type="button" onclick="selectProperty(this)">
+                <button type="button" data-property="band_gap">
                     Band Gap
                 </button>
 
-                <button type="button" onclick="selectProperty(this)">
+                <button type="button" data-property="formation_energy">
                     Formation Energy
                 </button>
 
-                <button type="button" onclick="selectProperty(this)">
+                <button type="button" data-property="density">
                     Density
                 </button>
 
-                <button type="button" onclick="selectProperty(this)">
+                <button type="button" data-property="total_energy">
                     Total Energy
                 </button>
 
-                <button type="button" onclick="selectProperty(this)">
+                <button type="button" data-property="oxidation_state">
                     Oxidation State
                 </button>
 
@@ -100,17 +96,18 @@
 
 
             <!-- PREDICT BUTTON -->
-
-            <button class="predict-btn" onclick="predictProperty()">
+            <button class="predict-btn" id="predictBtn">
                 Predict Property
             </button>
 
 
             <!-- OUTPUT -->
-
             <div class="result-box" id="result">
+
                 <h3>Prediction Result</h3>
+
                 <p>Your prediction will appear here.</p>
+
             </div>
 
         </div>
@@ -119,53 +116,8 @@
 
 
     <!-- JAVASCRIPT -->
-
-    <script>
-
-        let selectedProperty = "";
-
-        function selectProperty(button) {
-
-            document.querySelectorAll(".property-buttons button")
-                .forEach(btn => btn.classList.remove("active"));
-
-            button.classList.add("active");
-
-            selectedProperty = button.innerText;
-
-        }
-
-
-        function predictProperty() {
-
-            let formula = document.getElementById("formula").value;
-
-            let result = document.getElementById("result");
-
-            if (formula.trim() === "") {
-
-                result.innerHTML = "<h3>Please enter a chemical formula.</h3>";
-                return;
-
-            }
-
-            if (selectedProperty === "") {
-
-                result.innerHTML = "<h3>Please select a property.</h3>";
-                return;
-
-            }
-
-            result.innerHTML = `
-                <h3>Prediction Result</h3>
-                <p><b>Chemical Formula:</b> ${formula}</p>
-                <p><b>Selected Property:</b> ${selectedProperty}</p>
-                <p>Connect your trained model to display the actual prediction.</p>
-            `;
-
-        }
-
-    </script>
+    <script src="script.js"></script>
 
 </body>
+
 </html>
