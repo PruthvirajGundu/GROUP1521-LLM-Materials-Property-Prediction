@@ -1,0 +1,299 @@
+/* ===============================
+   GENERAL BACKGROUND
+================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #000000 !important;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+/* ===============================
+   NAVBAR
+================================ */
+
+.navbar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 5%;
+    background: #000000 !important;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffad62;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: #55d5e7;
+}
+
+/* FOUR OPTIONS RIGHT SIDE */
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 22px;
+    margin-left: auto;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 15px 23px;
+    border-radius: 12px;
+    border: 1px solid #39304f;
+    background: #080808;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.nav-links a.active,
+.nav-links a:hover {
+    background: linear-gradient(90deg, #795cf5, #399cdd);
+    box-shadow: 0 0 18px #795cf555;
+}
+
+/* ===============================
+   MAIN HEADING - CENTER
+================================ */
+
+.hero {
+    width: 100%;
+    text-align: center;
+    padding: 100px 20px 90px;
+    background: #000000 !important;
+}
+
+.hero h1 {
+    font-size: 60px;
+    font-weight: 900;
+    line-height: 1.4;
+    color: white;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.hero h1 span {
+    background: linear-gradient(
+        90deg,
+        #a78bfa,
+        #38d9e6,
+        #ffad62
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+    font-size: 20px;
+    color: #c0c0d0;
+    line-height: 1.8;
+}
+
+/* ===============================
+   MATERIAL EXPLORER
+================================ */
+
+.material-explorer {
+    width: 92%;
+    max-width: 1350px;
+    margin: 45px auto 90px;
+    padding: 75px 85px;
+    background: #000000 !important;
+    border: 1px solid #514477;
+    border-radius: 28px;
+    box-shadow: 0 0 35px rgba(121, 92, 245, 0.20);
+}
+
+/* MATERIAL EXPLORER HEADING */
+
+.material-explorer h2 {
+    font-size: 52px;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 35px;
+    letter-spacing: 1.5px;
+
+    background: linear-gradient(
+        90deg,
+        #a78bfa,
+        #38d9e6,
+        #ffad62
+    );
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* DESCRIPTION */
+
+.material-explorer p {
+    font-size: 20px;
+    color: #c0c0d0;
+    text-align: center;
+    line-height: 1.9;
+    margin-bottom: 60px;
+}
+
+/* ===============================
+   CHEMICAL FORMULA SECTION
+================================ */
+
+.material-explorer label {
+    display: block;
+    font-size: 23px;
+    font-weight: 700;
+    color: #a78bfa;
+    margin-bottom: 22px;
+}
+
+.material-explorer input {
+    width: 100%;
+    height: 70px;
+    padding: 20px 25px;
+    margin-bottom: 65px;
+    background: #10101a;
+    color: white;
+    border: 1px solid #514477;
+    border-radius: 14px;
+    font-size: 20px;
+    outline: none;
+}
+
+.material-explorer input:focus {
+    border-color: #38d9e6;
+    box-shadow: 0 0 15px #38d9e655;
+}
+
+/* ===============================
+   SELECT PROPERTY SECTION
+================================ */
+
+.property-heading {
+    font-size: 25px;
+    font-weight: 800;
+    color: #38d9e6;
+    margin-top: 25px;
+    margin-bottom: 35px;
+}
+
+.property-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-top: 35px;
+    margin-bottom: 65px;
+}
+
+.property-buttons button {
+    min-width: 210px;
+    min-height: 70px;
+    padding: 20px 28px;
+    background: #10101a;
+    color: white;
+    border: 1px solid #514477;
+    border-radius: 14px;
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.property-buttons button:hover,
+.property-buttons button.active {
+    background: linear-gradient(90deg, #795cf5, #399cdd);
+    transform: translateY(-4px);
+    box-shadow: 0 0 18px #795cf555;
+}
+
+/* ===============================
+   PREDICT BUTTON
+================================ */
+
+.predict-btn {
+    display: block;
+    margin: 55px auto;
+    padding: 23px 70px;
+    background: linear-gradient(90deg, #795cf5, #399cdd);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 21px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.predict-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 22px #795cf577;
+}
+
+/* ===============================
+   PREDICTION RESULT
+================================ */
+
+.result-box {
+    width: 100%;
+    min-height: 170px;
+    padding: 35px;
+    margin-top: 55px;
+    background: #10101a;
+    border: 1px solid #514477;
+    border-radius: 16px;
+    color: white;
+    font-size: 20px;
+    line-height: 1.9;
+}
+
+/* ===============================
+   MOBILE RESPONSIVE
+================================ */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .material-explorer {
+        width: 94%;
+        padding: 35px 20px;
+    }
+
+    .material-explorer h2 {
+        font-size: 36px;
+    }
+
+    .property-buttons button {
+        width: 100%;
+    }
+}

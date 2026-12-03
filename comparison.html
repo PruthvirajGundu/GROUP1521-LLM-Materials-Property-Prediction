@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Model Performance</title>
+
+    <link rel="stylesheet" href="comparison.css">
+</head>
+
+<body>
+
+    <h1>MODEL PERFORMANCE</h1>
+
+    <h2 id="propertyName">PROPERTY PERFORMANCE</h2>
+
+    <div class="comparison-container">
+
+        <div class="model">
+            <h2>LLM</h2>
+            <p>Actual Value: <span id="llmActual">--</span></p>
+            <p>Error Value: <span id="llmError">--</span></p>
+        </div>
+
+        <div class="model">
+            <h2>RANDOM FOREST</h2>
+            <p>Actual Value: <span id="rfActual">--</span></p>
+            <p>Error Value: <span id="rfError">--</span></p>
+        </div>
+
+        <div class="model">
+            <h2>XGBOOST</h2>
+            <p>Actual Value: <span id="xgbActual">--</span></p>
+            <p>Error Value: <span id="xgbError">--</span></p>
+        </div>
+
+        <div class="model">
+            <h2>NEURAL NETWORK</h2>
+            <p>Actual Value: <span id="nnActual">--</span></p>
+            <p>Error Value: <span id="nnError">--</span></p>
+        </div>
+
+    </div>
+
+    <h2 class="best-heading">BEST PERFORMANCE MODEL</h2>
+
+    <div class="best-box" id="bestModel">
+        Waiting for model results...
+    </div>
+
+    <script>
+
+        const data = JSON.parse(
+            localStorage.getItem("crystalPrediction")
+        );
+
+        if (data) {
+
+            document.getElementById("propertyName").textContent =
+                data.property || "PROPERTY PERFORMANCE";
+
+            if (data.models) {
+
+                const models = [
+                    ["llm", "llmActual", "llmError"],
+                    ["randomForest", "rfActual", "rfError"],
+                    ["xgboost", "xgbActual", "xgbError"],
+                    ["neuralNetwork", "nnActual", "nnError"]
+                ];
+
+                let bestModel = "";
+                let lowestError = Infinity;
+
+                models.forEach(item => {
+
+                    const model = data.models[item[0]];
+
+                    if (model) {
+
+                        document.getElementById(item[1]).textContent =
+                            model.actual ?? "--";
+
+                        document.getElementById(item[2]).textContent =
+                            model.error ?? "--";
+
+                        if (
+                            model.error !== undefined &&
+                            model.error !== null &&
+                            Number(model.error) < lowestError
+                        ) {
+                            lowestError = Number(model.error);
+                            bestModel = item[0];
+                        }
+                    }
+                });
+
+                if (bestModel !== "") {
+                    document.getElementById("bestModel").textContent =
+                        bestModel.toUpperCase();
+                }
+            }
+
+        } else {
+
+            document.getElementById("propertyName").textContent =
+                "No Prediction Found";
+
+        }
+
+    </script>
+
+</body>
+</html>

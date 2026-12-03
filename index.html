@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CRYSTAL AI</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <h2 class="logo">✦ CRYSTAL <span>AI</span></h2>
+
+        <div class="nav-links">
+            <a href="#prediction">Prediction</a>
+            <a href="#model">Model Prediction</a>
+            <a href="#data">Data Size</a>
+            <a href="#property">Property Type</a>
+        </div>
+
+    </nav>
+
+
+    <!-- FIRST SCREEN -->
+
+    <section class="hero" id="prediction">
+
+        <h1>
+            Discover Material Properties<br>
+            <span>With Crystal Intelligence</span>
+        </h1>
+
+        <p>
+            Explore the world of crystals and predict their material properties
+            using artificial intelligence.
+        </p>
+
+    </section>
+
+
+    <!-- SECOND SCREEN - MATERIAL EXPLORER -->
+
+    <section class="material-explorer-section">
+
+        <div class="material-explorer">
+
+            <h2>Material Explorer</h2>
+
+            <p>
+                Enter a chemical formula and select a material property
+                to explore its prediction.
+            </p>
+
+
+            <!-- CHEMICAL FORMULA -->
+
+            <label for="formula">Enter Chemical Formula</label>
+
+            <input
+                type="text"
+                id="formula"
+                placeholder="Example: LiCoO2"
+            >
+
+
+            <!-- PROPERTY SELECTION -->
+
+            <h3 class="property-heading">Select Property</h3>
+
+            <div class="property-buttons">
+
+                <button type="button" onclick="selectProperty(this)">
+                    Band Gap
+                </button>
+
+                <button type="button" onclick="selectProperty(this)">
+                    Formation Energy
+                </button>
+
+                <button type="button" onclick="selectProperty(this)">
+                    Density
+                </button>
+
+                <button type="button" onclick="selectProperty(this)">
+                    Total Energy
+                </button>
+
+                <button type="button" onclick="selectProperty(this)">
+                    Oxidation State
+                </button>
+
+            </div>
+
+
+            <!-- PREDICT BUTTON -->
+
+            <button class="predict-btn" onclick="predictProperty()">
+                Predict Property
+            </button>
+
+
+            <!-- OUTPUT -->
+
+            <div class="result-box" id="result">
+                <h3>Prediction Result</h3>
+                <p>Your prediction will appear here.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        let selectedProperty = "";
+
+        function selectProperty(button) {
+
+            document.querySelectorAll(".property-buttons button")
+                .forEach(btn => btn.classList.remove("active"));
+
+            button.classList.add("active");
+
+            selectedProperty = button.innerText;
+
+        }
+
+
+        function predictProperty() {
+
+            let formula = document.getElementById("formula").value;
+
+            let result = document.getElementById("result");
+
+            if (formula.trim() === "") {
+
+                result.innerHTML = "<h3>Please enter a chemical formula.</h3>";
+                return;
+
+            }
+
+            if (selectedProperty === "") {
+
+                result.innerHTML = "<h3>Please select a property.</h3>";
+                return;
+
+            }
+
+            result.innerHTML = `
+                <h3>Prediction Result</h3>
+                <p><b>Chemical Formula:</b> ${formula}</p>
+                <p><b>Selected Property:</b> ${selectedProperty}</p>
+                <p>Connect your trained model to display the actual prediction.</p>
+            `;
+
+        }
+
+    </script>
+
+</body>
+</html>
