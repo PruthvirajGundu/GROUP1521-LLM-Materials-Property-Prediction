@@ -1,0 +1,124 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CRYSTAL AI - Data Size</title>
+
+    <link rel="stylesheet" href="datasize.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <h2>✦ CRYSTAL <span>AI</span></h2>
+        <a href="index.html">Home</a>
+    </header>
+
+    <main class="container">
+
+        <h1>DATASET <span>SIZE</span></h1>
+        <p class="subtitle">Crystal Material Dataset Analysis</p>
+
+        <!-- DATA CARDS -->
+
+        <section class="cards">
+
+            <div class="card">
+                <h3>Total Dataset Size</h3>
+                <h2>--</h2>
+                <p>Material Records</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Records</h3>
+                <h2>--</h2>
+                <p>Available Samples</p>
+            </div>
+
+            <div class="card">
+                <h3>Training Data</h3>
+                <h2>--</h2>
+                <p>Training Samples</p>
+            </div>
+
+            <div class="card">
+                <h3>Testing Data</h3>
+                <h2>--</h2>
+                <p>Testing Samples</p>
+            </div>
+
+        </section>
+
+        <!-- CHARTS -->
+
+        <section class="charts">
+
+            <div class="chart-box">
+                <h2>Dataset Distribution</h2>
+
+                <canvas id="datasetChart"></canvas>
+
+                <p class="empty-message">
+                    Dataset information will appear here.
+                </p>
+            </div>
+
+            <div class="chart-box">
+                <h2>Training vs Testing</h2>
+
+                <canvas id="splitChart"></canvas>
+
+                <p class="empty-message">
+                    Training and testing information will appear here.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- PROPERTY INFORMATION -->
+
+        <section class="property-section">
+
+            <h2>Property-Wise Dataset Information</h2>
+
+            <div class="property-grid">
+
+                <div class="property">
+                    <h3>Band Gap</h3>
+                    <p>-- Records</p>
+                </div>
+
+                <div class="property">
+                    <h3>Formation Energy</h3>
+                    <p>-- Records</p>
+                </div>
+
+                <div class="property">
+                    <h3>Density</h3>
+                    <p>-- Records</p>
+                </div>
+
+                <div class="property">
+                    <h3>Total Energy</h3>
+                    <p>-- Records</p>
+                </div>
+
+                <div class="property">
+                    <h3>Oxidation State</h3>
+                    <p>-- Records</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
+```
