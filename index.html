@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CRYSTAL AI</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <h2 class="logo">✦ CRYSTAL <span>AI</span></h2>
+
+        
+<div class="nav-links">
+    <a href="#prediction">Prediction</a>
+    <a href="comparsion.html">Model Comparison</a>
+    <a href="#data">Data Size</a>
+    <a href="#property">Property Type</a>
+</div>
+
+
+    </nav>
+
+
+    <!-- FIRST SCREEN -->
+    <section class="hero" id="prediction">
+
+        <h1>
+            Discover Material Properties<br>
+            <span>With Crystal Intelligence</span>
+        </h1>
+
+        <p>
+            Explore the world of crystals and predict their material properties
+            using artificial intelligence.
+        </p>
+
+    </section>
+
+
+    <!-- MATERIAL EXPLORER -->
+    <section class="material-explorer-section">
+
+        <div class="material-explorer">
+
+            <h2>Material Explorer</h2>
+
+            <p>
+                Enter a chemical formula and select a material property
+                to explore its prediction.
+            </p>
+
+
+            <!-- CHEMICAL FORMULA -->
+            <label for="formula">Enter Chemical Formula</label>
+
+            <input
+                type="text"
+                id="formula"
+                placeholder="Example: LiCoO2"
+            >
+
+
+            <!-- PROPERTY SELECTION -->
+            <h3 class="property-heading">Select Property</h3>
+
+            <div class="property-buttons">
+
+                <button type="button" data-property="band_gap">
+                    Band Gap
+                </button>
+
+                <button type="button" data-property="formation_energy">
+                    Formation Energy
+                </button>
+
+                <button type="button" data-property="density">
+                    Density
+                </button>
+
+                <button type="button" data-property="total_energy">
+                    Total Energy
+                </button>
+
+                <button type="button" data-property="oxidation_state">
+                    Oxidation State
+                </button>
+
+            </div>
+
+
+            <!-- PREDICT BUTTON -->
+            <button class="predict-btn" id="predictBtn">
+                Predict Property
+            </button>
+
+
+            <!-- OUTPUT -->
+            <div class="result-box" id="result">
+
+                <h3>Prediction Result</h3>
+
+                <p>Your prediction will appear here.</p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>

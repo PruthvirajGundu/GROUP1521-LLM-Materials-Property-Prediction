@@ -1,0 +1,297 @@
+
+/* =========================================
+   CRYSTAL AI - MODEL PERFORMANCE PAGE
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #050509;
+    color:  #a78bfa,
+        #38d9e6,
+        #ffad62;
+}
+
+/* PAGE BACKGROUND */
+
+body {
+    padding: 65px 7%;
+    background:
+        radial-gradient(ellipse at top left, #17102e 0%, transparent 45%),
+        radial-gradient(ellipse at bottom right, #071e28 0%, transparent 45%),
+        #050509;
+}
+
+/* MAIN HEADING */
+
+h1 {
+    text-align: center;
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    margin-bottom: 40px;
+
+    background: linear-gradient(
+        90deg,
+        #a78bfa,
+        #38d9e6,
+        #ffad62
+    );
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* PROPERTY DROPDOWN */
+
+#propertySelect {
+    display: block;
+    width: 100%;
+    max-width: 450px;
+    height: 58px;
+    margin: 0 auto 45px;
+    padding: 0 20px;
+
+    background: #11101d;
+    color: #ffffff;
+
+    border: 1px solid #6652a5;
+    border-radius: 12px;
+
+    font-size: 17px;
+    font-weight: 600;
+
+    outline: none;
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+#propertySelect:hover,
+#propertySelect:focus {
+    border-color: #38d9e6;
+    box-shadow: 0 0 18px rgba(56, 217, 230, 0.18);
+}
+
+#propertySelect option {
+    background: #11101d;
+    color: white;
+}
+
+/* SELECTED PROPERTY HEADING */
+
+#propertyName {
+    text-align: center;
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #38d9e6;
+    margin-bottom: 35px;
+}
+
+/* MODEL CARDS CONTAINER */
+
+.comparison-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+/* INDIVIDUAL MODEL CARD */
+
+.model {
+    min-height: 190px;
+    padding: 35px 25px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    background: linear-gradient(
+        145deg,
+        #151326,
+        #0d1721
+    );
+
+    border: 1px solid #44366f;
+    border-radius: 18px;
+
+    transition: all 0.3s ease;
+}
+
+/* CARD HOVER */
+
+.model:hover {
+    transform: translateY(-6px);
+    border-color: #38d9e6;
+
+    box-shadow:
+        0 10px 30px rgba(56, 217, 230, 0.10),
+        0 0 15px rgba(121, 92, 245, 0.12);
+}
+
+/* MODEL NAME */
+
+.model h2 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #b49aff;
+    margin-bottom: 25px;
+}
+
+/* MAE TEXT */
+
+.model p {
+    font-size: 18px;
+    color: #d0d0df;
+}
+
+/* MAE VALUE */
+
+.model span {
+    display: inline-block;
+    margin-left: 5px;
+
+    font-size: 25px;
+    font-weight: 800;
+    color: #38d9e6;
+}
+
+/* BEST MODEL HEADING */
+
+.best-heading {
+    text-align: center;
+    margin-top: 55px;
+    margin-bottom: 22px;
+
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #ffad62;
+}
+
+/* BEST MODEL RESULT BOX */
+
+.best-box {
+    width: 100%;
+    max-width: 750px;
+    min-height: 100px;
+
+    margin: 0 auto;
+    padding: 30px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+
+    background: linear-gradient(
+        110deg,
+        #21163b,
+        #10282d
+    );
+
+    border: 1px solid #38d9e6;
+    border-radius: 16px;
+
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.6;
+
+    box-shadow: 0 0 25px rgba(56, 217, 230, 0.10);
+}
+
+/* BACKEND STATUS */
+
+#status {
+    text-align: center;
+    margin-top: 25px;
+
+    color: #38d9e6;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* TABLET RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    body {
+        padding: 45px 5%;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    #propertyName {
+        font-size: 23px;
+    }
+
+    .comparison-container {
+        grid-template-columns: 1fr;
+    }
+
+    .model {
+        min-height: 155px;
+    }
+
+    .best-heading {
+        font-size: 23px;
+    }
+
+    .best-box {
+        font-size: 19px;
+    }
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 35px 18px;
+    }
+
+    h1 {
+        font-size: 27px;
+        letter-spacing: 1.5px;
+    }
+
+    #propertySelect {
+        font-size: 15px;
+    }
+
+    #propertyName {
+        font-size: 20px;
+    }
+
+    .model h2 {
+        font-size: 19px;
+    }
+
+    .model span {
+        font-size: 22px;
+    }
+
+    .best-box {
+        padding: 22px;
+        font-size: 17px;
+    }
+}
