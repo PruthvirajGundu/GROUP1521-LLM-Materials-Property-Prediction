@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Model Performance</title>
+
+    <link rel="stylesheet" href="comparsion.css">
+</head>
+
+<body>
+
+    <h1>MODEL PERFORMANCE</h1>
+
+    <!-- PROPERTY SELECTION -->
+    <select id="propertySelect">
+        <option value="band_gap">Band Gap</option>
+        <option value="formation_energy">Formation Energy</option>
+        <option value="density">Density</option>
+        <option value="oxidation_state">Oxidation State</option>
+        <option value="total_energy">Total Energy</option>
+    </select>
+
+    <h2 id="propertyName">BAND GAP PERFORMANCE</h2>
+
+    <!-- MODEL COMPARISON -->
+    <div class="comparison-container">
+
+        <div class="model">
+            <h2>LLM</h2>
+            <p>MAE: <span id="llmMAE">--</span></p>
+        </div>
+
+        <div class="model">
+            <h2>RANDOM FOREST</h2>
+            <p>MAE: <span id="rfMAE">--</span></p>
+        </div>
+
+        <div class="model">
+            <h2>XGBOOST</h2>
+            <p>MAE: <span id="xgbMAE">--</span></p>
+        </div>
+
+        <div class="model">
+            <h2>NEURAL NETWORK</h2>
+            <p>MAE: <span id="nnMAE">--</span></p>
+        </div>
+
+    </div>
+
+    <!-- BEST PERFORMANCE MODEL -->
+    <h2 class="best-heading">BEST PERFORMANCE MODEL</h2>
+
+    <div class="best-box" id="bestModel">
+        Waiting for model results...
+    </div>
+
+    <p id="status"></p>
+
+    <!-- BACKEND CONNECTION -->
+    <script>
+
+        const API_URL = "http://127.0.0.1:8001/comparison";
+
+        const propertySelect =
+            document.getElementById("propertySelect");
+
+        const propertyName =
+            document.getElementById("propertyName");
+
+        const status =
+            document.getElementById("status");
+
+        const modelElements = {
+            "LLM": "llmMAE",
+            "Random Forest": "rfMAE",
+            "XGBoost": "xgbMAE",
+            "Neural Network": "nnMAE"
+        };
+
+        let comparisonData = [];
+
+        // FETCH COMPARISON RESULTS FROM FASTAPI
+        async function loadComparison() {
+
+            try {
+
+                status.textContent = "Connecting to backend...";
+
+                const response = await fetch(API_URL);
+
+                if (!response.ok) {
+                    throw new Error("Backend returned an error");
+                }
+
+                const data = await response.json();
+
+                comparisonData = data.results;
+
+                if (!Array.isArray(comparisonData)) {
+                    throw new Error("Invalid API response");
+                }
+
+                displayComparison();
+
+                status.textContent = "Results loaded successfully.";
+
+            } catch (error) {
+
+                console.error("Comparison error:", error);
+
+                status.textContent =
+                    "Unable to connect to backend. Check whether FastAPI is running.";
+
+                document.getElementById("bestModel").textContent =
+                    "Results unavailable";
+
+            }
+
+        }
+
+        // DISPLAY RESULTS FOR SELECTED PROPERTY
+        function displayComparison() {
+
+            const selectedProperty = propertySelect.value;
+
+            const propertyLabels = {
+                band_gap: "BAND GAP",
+                formation_energy: "FORMATION ENERGY",
+                density: "DENSITY",
+                oxidation_state: "OXIDATION STATE",
+                total_energy: "TOTAL ENERGY"
+            };
+
+            propertyName.textContent =
+                propertyLabels[selectedProperty] + " PERFORMANCE";
+
+            const results = comparisonData.filter(
+                item => item.property === selectedProperty
+            );
+
+            // CLEAR PREVIOUS VALUES
+            Object.values(modelElements).forEach(id => {
+                document.getElementById(id).textContent = "--";
+            });
+
+            let bestModel = "";
+            let lowestMAE = Infinity;
+
+            // DISPLAY EACH MODEL'S MAE
+            results.forEach(item => {
+
+                const elementId = modelElements[item.model];
+
+                if (elementId && Number.isFinite(Number(item.MAE))) {
+
+                    const mae = Number(item.MAE);
+
+                    document.getElementById(elementId).textContent =
+                        mae.toFixed(6);
+
+                    // FIND LOWEST MAE
+                    if (mae < lowestMAE) {
+                        lowestMAE = mae;
+                        bestModel = item.model;
+                    }
+
+                }
+
+            });
+
+            // DISPLAY BEST MODEL
+            document.getElementById("bestModel").textContent =
+                bestModel
+                    ? bestModel + " (MAE: " + lowestMAE.toFixed(6) + ")"
+                    : "No results found";
+
+        }
+
+        // PROPERTY DROPDOWN EVENT
+        propertySelect.addEventListener(
+            "change",
+            displayComparison
+        );
+
+        // LOAD DATA WHEN PAGE OPENS
+        loadComparison();
+
+    </script>
+
+</body>
+
+</html>
