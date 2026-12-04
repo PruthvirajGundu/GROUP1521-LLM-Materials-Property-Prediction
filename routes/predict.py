@@ -2,6 +2,7 @@
 from pathlib import Path
 import pickle
 import joblib
+import gc
 import numpy as np
 import pandas as pd
 import torch
@@ -11,10 +12,6 @@ from pydantic import BaseModel
 from pymatgen.core import Composition
 from transformers import AutoTokenizer, AutoModel
 
-# ==========================================
-# CONFIGURATION
-# ==========================================
-
 router = APIRouter()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,6 +20,7 @@ MODEL_DIR = BASE_DIR / "models"
 SCIBERT_NAME = "allenai/scibert_scivocab_uncased"
 
 FEATURE_NAMES = joblib.load(MODEL_DIR / "feature_names.pkl")
+
 ELEMENT_FEATURES = [
     name for name in FEATURE_NAMES
     if name.startswith("element_")
@@ -52,17 +50,9 @@ UNITS = {
     "oxidation_state": ""
 }
 
-# Models are loaded once and reused.
-MODEL_CACHE = {}
-
-# SciBERT is loaded only when an LLM prediction is requested.
 TOKENIZER = None
 SCIBERT = None
 
-
-# ==========================================
-# REQUEST FORMAT
-# ==========================================
 
 class PredictionRequest(BaseModel):
     composition: str
@@ -70,18 +60,11 @@ class PredictionRequest(BaseModel):
 
 
 # ==========================================
-# LOAD MODEL FILES
+# LOAD ONE MODEL AT A TIME
 # ==========================================
-
 
 def load_model(property_name, model_name):
 
-    key = (property_name, model_name)
-
-    if key in MODEL_CACHE:
-        return MODEL_CACHE[key]
-
-    # Total Energy models
     if property_name == "total_energy":
 
         if model_name == "llm":
@@ -90,31 +73,24 @@ def load_model(property_name, model_name):
             path = MODEL_DIR / "total_energy" / f"{model_name}.pkl"
 
         with open(path, "rb") as file:
-            model = pickle.load(file)
+            return pickle.load(file)
 
-    # Oxidation State models
     elif property_name == "oxidation_state":
 
         path = MODEL_DIR / f"oxidation_state_{model_name}.pkl"
 
         with open(path, "rb") as file:
-            model = pickle.load(file)
+            return pickle.load(file)
 
-    # Other properties
     else:
 
         path = MODEL_DIR / f"{property_name}_{model_name}.pkl"
 
-        model = joblib.load(path)
-
-    MODEL_CACHE[key] = model
-
-    return model
-
+        return joblib.load(path)
 
 
 # ==========================================
-# LOAD SCIBERT
+# LOAD SCIBERT ONLY WHEN NEEDED
 # ==========================================
 
 def load_scibert():
@@ -123,13 +99,9 @@ def load_scibert():
 
     if TOKENIZER is None or SCIBERT is None:
 
-        TOKENIZER = AutoTokenizer.from_pretrained(
-            SCIBERT_NAME
-        )
+        TOKENIZER = AutoTokenizer.from_pretrained(SCIBERT_NAME)
 
-        SCIBERT = AutoModel.from_pretrained(
-            SCIBERT_NAME
-        )
+        SCIBERT = AutoModel.from_pretrained(SCIBERT_NAME)
 
         SCIBERT.eval()
         SCIBERT.to("cpu")
@@ -158,7 +130,6 @@ def generate_embedding(text, max_length=64):
         outputs = bert(**inputs)
 
         hidden = outputs.last_hidden_state
-
         mask = inputs["attention_mask"].unsqueeze(-1)
 
         pooled = (
@@ -171,7 +142,6 @@ def generate_embedding(text, max_length=64):
 
 # ==========================================
 # MP20 FEATURES
-# BAND GAP / FORMATION ENERGY / DENSITY
 # ==========================================
 
 def build_mp20_features(comp):
@@ -189,7 +159,6 @@ def build_mp20_features(comp):
         name: 0.0 for name in FEATURE_NAMES
     }
 
-    # Reject elements outside training vocabulary.
     supported = {
         name.replace("element_", "")
         for name in ELEMENT_FEATURES
@@ -206,36 +175,20 @@ def build_mp20_features(comp):
             + ", ".join(unsupported)
         )
 
-    # Element fractions.
     for element, fraction in zip(elements, fractions):
 
-        feature_values[
-            f"element_{element.symbol}"
-        ] = float(fraction)
+        feature_values[f"element_{element.symbol}"] = float(fraction)
 
-    # Atomic properties.
     feature_values["number_of_elements"] = len(elements)
-
     feature_values["total_atoms"] = float(comp.num_atoms)
 
     feature_values["mean_atomic_number"] = float(
-        np.average(
-            atomic_numbers,
-            weights=fractions
-        )
+        np.average(atomic_numbers, weights=fractions)
     )
 
-    feature_values["max_atomic_number"] = float(
-        max(atomic_numbers)
-    )
-
-    feature_values["min_atomic_number"] = float(
-        min(atomic_numbers)
-    )
-
-    feature_values["atomic_number_std"] = float(
-        np.std(atomic_numbers)
-    )
+    feature_values["max_atomic_number"] = float(max(atomic_numbers))
+    feature_values["min_atomic_number"] = float(min(atomic_numbers))
+    feature_values["atomic_number_std"] = float(np.std(atomic_numbers))
 
     feature_values["composition_entropy"] = float(
         -sum(
@@ -253,7 +206,6 @@ def build_mp20_features(comp):
 
 # ==========================================
 # OXIDATION STATE FEATURES
-# ONLY ELEMENT FRACTIONS
 # ==========================================
 
 def build_oxidation_features(comp):
@@ -286,9 +238,7 @@ def build_oxidation_features(comp):
         fractional.values()
     ):
 
-        feature_values[
-            f"element_{element.symbol}"
-        ] = float(fraction)
+        feature_values[f"element_{element.symbol}"] = float(fraction)
 
     return pd.DataFrame(
         [[feature_values[name] for name in ELEMENT_FEATURES]],
@@ -298,7 +248,6 @@ def build_oxidation_features(comp):
 
 # ==========================================
 # TOTAL ENERGY FEATURES
-# SEPARATE TRAINING LOGIC
 # ==========================================
 
 def build_total_energy_features(comp):
@@ -328,15 +277,10 @@ def build_total_energy_features(comp):
 
     for element, amount in amounts.items():
 
-        feature_values[
-            f"element_{element}"
-        ] = float(amount) / total_atoms
+        feature_values[f"element_{element}"] = float(amount) / total_atoms
 
     feature_values["number_of_elements"] = len(amounts)
     feature_values["total_atoms"] = total_atoms
-
-    # The Total Energy training script sets all
-    # other feature columns to zero.
 
     return pd.DataFrame(
         [[feature_values[name] for name in FEATURE_NAMES]],
@@ -345,8 +289,18 @@ def build_total_energy_features(comp):
 
 
 # ==========================================
-# GENERATE PROPERTY-SPECIFIC LLM INPUT
+# LLM PREDICTION
 # ==========================================
+
+def format_amount(value):
+
+    value = float(value)
+
+    if value.is_integer():
+        return str(int(value))
+
+    return str(value)
+
 
 def generate_llm_prediction(comp, formula, property_name):
 
@@ -359,45 +313,24 @@ def generate_llm_prediction(comp, formula, property_name):
             for element, amount in sorted(amounts.items())
         )
 
-        embedding = generate_embedding(
-            text,
-            max_length=128
-        )
+        embedding = generate_embedding(text, max_length=128)
 
-        bundle = load_model(
-            "total_energy",
-            "llm"
-        )
-
+        bundle = load_model("total_energy", "llm")
         model = bundle["model"]
 
     else:
 
-        text = (
-            "Scientific material composition: " + formula
-        )
+        text = "Scientific material composition: " + formula
 
-        embedding = generate_embedding(
-            text,
-            max_length=64
-        )
+        embedding = generate_embedding(text, max_length=64)
 
-        model = load_model(
-            property_name,
-            "llm"
-        )
+        model = load_model(property_name, "llm")
 
-    return float(model.predict(embedding)[0])
-
-
-def format_amount(value):
-
-    value = float(value)
-
-    if value.is_integer():
-        return str(int(value))
-
-    return str(value)
+    try:
+        return float(model.predict(embedding)[0])
+    finally:
+        del model
+        gc.collect()
 
 
 # ==========================================
@@ -418,7 +351,6 @@ def predict(request: PredictionRequest):
             )
 
         property_key = request.property.strip().lower()
-
         property_name = SUPPORTED_PROPERTIES.get(property_key)
 
         if property_name is None:
@@ -427,20 +359,20 @@ def predict(request: PredictionRequest):
                 detail="Unsupported property. Choose one of the five available properties."
             )
 
-        # Parse chemical formula.
         try:
+
             comp = Composition(formula)
 
             if comp.num_atoms <= 0:
                 raise ValueError("Invalid composition.")
 
         except Exception:
+
             raise HTTPException(
                 status_code=422,
                 detail="Invalid chemical formula. Please enter a valid formula such as Al2O3."
             )
 
-        # Build correct input features.
         if property_name in [
             "band_gap",
             "formation_energy",
@@ -457,7 +389,6 @@ def predict(request: PredictionRequest):
 
             features = build_total_energy_features(comp)
 
-        # Generate predictions from all four models.
         predictions = {}
 
         model_names = [
@@ -468,21 +399,18 @@ def predict(request: PredictionRequest):
 
         for model_name in model_names:
 
-            model = load_model(
-                property_name,
-                model_name
-            )
+            model = load_model(property_name, model_name)
 
-            if property_name == "oxidation_state":
-                model_input = features
-            else:
-                model_input = features
+            try:
 
-            prediction = model.predict(model_input)[0]
+                prediction = model.predict(features)[0]
+                predictions[model_name] = float(prediction)
 
-            predictions[model_name] = float(prediction)
+            finally:
 
-        # SciBERT LLM prediction.
+                del model
+                gc.collect()
+
         predictions["llm"] = generate_llm_prediction(
             comp,
             formula,
@@ -530,6 +458,8 @@ def predict(request: PredictionRequest):
         raise
 
     except Exception as error:
+
+        gc.collect()
 
         raise HTTPException(
             status_code=500,
