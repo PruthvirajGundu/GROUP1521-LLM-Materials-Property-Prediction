@@ -1,115 +1,125 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Model Performance</title>
-
-    <link rel="stylesheet" href="comparison.css">
-</head>
-
-<body>
-
-    <h1>MODEL PERFORMANCE</h1>
-
-    <h2 id="propertyName">PROPERTY PERFORMANCE</h2>
-
-    <div class="comparison-container">
-
-        <div class="model">
-            <h2>LLM</h2>
-            <p>Actual Value: <span id="llmActual">--</span></p>
-            <p>Error Value: <span id="llmError">--</span></p>
-        </div>
-
-        <div class="model">
-            <h2>RANDOM FOREST</h2>
-            <p>Actual Value: <span id="rfActual">--</span></p>
-            <p>Error Value: <span id="rfError">--</span></p>
-        </div>
-
-        <div class="model">
-            <h2>XGBOOST</h2>
-            <p>Actual Value: <span id="xgbActual">--</span></p>
-            <p>Error Value: <span id="xgbError">--</span></p>
-        </div>
-
-        <div class="model">
-            <h2>NEURAL NETWORK</h2>
-            <p>Actual Value: <span id="nnActual">--</span></p>
-            <p>Error Value: <span id="nnError">--</span></p>
-        </div>
-
-    </div>
-
-    <h2 class="best-heading">BEST PERFORMANCE MODEL</h2>
-
-    <div class="best-box" id="bestModel">
-        Waiting for model results...
-    </div>
-
-    <script>
-
-        const data = JSON.parse(
-            localStorage.getItem("crystalPrediction")
-        );
-
-        if (data) {
-
-            document.getElementById("propertyName").textContent =
-                data.property || "PROPERTY PERFORMANCE";
-
-            if (data.models) {
-
-                const models = [
-                    ["llm", "llmActual", "llmError"],
-                    ["randomForest", "rfActual", "rfError"],
-                    ["xgboost", "xgbActual", "xgbError"],
-                    ["neuralNetwork", "nnActual", "nnError"]
-                ];
-
-                let bestModel = "";
-                let lowestError = Infinity;
-
-                models.forEach(item => {
-
-                    const model = data.models[item[0]];
-
-                    if (model) {
-
-                        document.getElementById(item[1]).textContent =
-                            model.actual ?? "--";
-
-                        document.getElementById(item[2]).textContent =
-                            model.error ?? "--";
-
-                        if (
-                            model.error !== undefined &&
-                            model.error !== null &&
-                            Number(model.error) < lowestError
-                        ) {
-                            lowestError = Number(model.error);
-                            bestModel = item[0];
-                        }
-                    }
-                });
-
-                if (bestModel !== "") {
-                    document.getElementById("bestModel").textContent =
-                        bestModel.toUpperCase();
-                }
-            }
-
-        } else {
-
-            document.getElementById("propertyName").textContent =
-                "No Prediction Found";
-
+    <title>Model Comparison | Crystal AI</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
         }
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+        h1 { text-align: center; }
+        .info {
+            background: #1e293b;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+        .card {
+            background: #1e293b;
+            padding: 22px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #38bdf8;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+        .notice {
+            background: #3b2f16;
+            color: #facc15;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #38bdf8;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>MODEL COMPARISON</h1>
 
-    </script>
+    <div id="predictionInfo" class="info"></div>
 
+    <div id="modelGrid" class="grid"></div>
+
+    <div class="notice" id="accuracyNotice">
+        Accuracy and error comparison require an experimental actual value.
+        This page currently compares model predictions only.
+    </div>
+
+    <a href="index.html">← Back to Home</a>
+</div>
+
+<script>
+    const data = JSON.parse(localStorage.getItem("crystalPrediction"));
+
+    const info = document.getElementById("predictionInfo");
+    const grid = document.getElementById("modelGrid");
+
+    if (!data || !data.predictions) {
+        info.textContent = "No prediction found. Please make a prediction first.";
+    } else {
+        info.innerHTML = "";
+
+        const formula = document.createElement("p");
+        formula.textContent = "Chemical Formula: " + (data.formula || "N/A");
+
+        const property = document.createElement("p");
+        property.textContent = "Property: " + (data.property || "N/A");
+
+        const dataset = document.createElement("p");
+        dataset.textContent = "Dataset: " + (data.dataset || "N/A");
+
+        info.append(formula, property, dataset);
+
+        const models = [
+            ["Random Forest", data.predictions.random_forest],
+            ["XGBoost", data.predictions.xgboost],
+            ["Neural Network", data.predictions.neural_network],
+            ["LLM Regression", data.predictions.llm]
+        ];
+
+        models.forEach(([name, value]) => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = name;
+
+            const result = document.createElement("div");
+            result.className = "value";
+            result.textContent =
+                value !== null && value !== undefined
+                    ? Number(value).toFixed(4) + " " + (data.unit || "")
+                    : "Unavailable";
+
+            card.append(heading, result);
+            grid.appendChild(card);
+        });
+    }
+</script>
+</div>
 </body>
 </html>

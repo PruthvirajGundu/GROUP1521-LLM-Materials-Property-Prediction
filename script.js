@@ -29,7 +29,17 @@ propertyButtons.forEach(button => {
 
         this.classList.add("active");
 
-        selectedProperty = this.getAttribute("data-property");
+        const propertyMap = {
+    "band_gap": "band gap",
+    "formation_energy": "formation energy",
+    "density": "density",
+    "total_energy": "total energy",
+    "oxidation_state": "oxidation state"
+};
+
+const buttonValue = this.getAttribute("data-property").toLowerCase();
+
+selectedProperty = propertyMap[buttonValue] || buttonValue;
 
         console.log("Selected:", selectedProperty);
 
@@ -116,6 +126,15 @@ async function predictProperty() {
 function displayResults(data, formula) {
 
     const predictions = data.predictions;
+    // Save prediction results for comparison page
+localStorage.setItem("crystalPrediction", JSON.stringify({
+    formula: formula,
+    property: data.property,
+    unit: data.unit,
+    dataset: data.dataset,
+    predictions: data.predictions,
+    note: data.note
+}));
 
     if (!predictions) {
         resultBox.innerHTML = "<h3>No predictions received.</h3>";

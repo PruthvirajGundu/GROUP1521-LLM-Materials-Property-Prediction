@@ -1,4 +1,4 @@
-```css
+
 /* GENERAL */
 
 * {
@@ -188,6 +188,27 @@ body {
     font-size: 17px;
 }
 
+/* DATA SIZE EXPERIMENT TABLE */
+
+#experimentTable {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+#experimentTable th,
+#experimentTable td {
+    color: #000000 !important;
+    background-color: #ffffff;
+    padding: 12px;
+    text-align: center;
+    border: 1px solid #cccccc;
+}
+
+#experimentTable th {
+    font-weight: bold;
+}
+
 /* RESPONSIVE */
 
 @media(max-width: 900px) {
@@ -213,5 +234,7 @@ body {
         font-size: 27px;
     }
 
+    #experimentTable {
+        font-size: 12px;
+    }
 }
-```

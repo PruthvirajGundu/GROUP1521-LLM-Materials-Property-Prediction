@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,78 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CRYSTAL AI - Property Type</title>
     <link rel="stylesheet" href="property.css">
+
+    <style>
+        .results-section {
+            margin: 30px auto;
+            padding: 25px;
+            background: #fff;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        .results-section h2 {
+            margin-bottom: 15px;
+        }
+
+        .results-summary {
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+    background-color: #ffffff;
+}
+
+.results-table th,
+.results-table td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: center;
+    color: #000000 !important;
+}
+
+.results-table th {
+    background: #182b49;
+    color: #ffffff !important;
+    font-weight: bold;
+}
+
+.results-table tbody tr {
+    background-color: #ffffff;
+}
+
+.results-table tbody tr:nth-child(even) {
+    background-color: #f3f5f8;
+}
+
+.results-table tbody td {
+    color: #000000 !important;
+}
+
+        .results-table tr:nth-child(even) {
+            background: #f3f5f8;
+        }
+
+        .api-status {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .best-model {
+            margin-top: 18px;
+            font-weight: bold;
+        }
+    </style>
 </head>
 
 <body>
@@ -21,13 +94,9 @@
         <div class="property-buttons">
 
             <button onclick="showProperty('bandgap')">Band Gap</button>
-
             <button onclick="showProperty('formation')">Formation Energy</button>
-
             <button onclick="showProperty('density')">Density</button>
-
             <button onclick="showProperty('total')">Total Energy</button>
-
             <button onclick="showProperty('oxidation')">Oxidation State</button>
 
         </div>
@@ -46,66 +115,214 @@
 
         </div>
 
+        <section class="results-section">
+
+            <h2>MODEL PERFORMANCE COMPARISON</h2>
+
+            <div class="results-summary" id="resultsSummary">
+                Select a property to view its experiment results.
+            </div>
+
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>MAE</th>
+                        <th>RMSE</th>
+                        <th>R² Score</th>
+                    </tr>
+                </thead>
+
+                <tbody id="resultsTable">
+                    <tr>
+                        <td colspan="4">No property selected.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="best-model" id="bestModel"></p>
+
+            <p class="api-status" id="apiStatus">
+                Waiting for property selection.
+            </p>
+
+        </section>
+
     </section>
 
     <script>
 
-        function showProperty(type) {
+        const API_URL = "http://127.0.0.1:8000/experiments/property-type";
 
-            const properties = {
+        const properties = {
 
-                bandgap: {
-                    name: "Band Gap",
-                    description: "Energy difference between the valence band and conduction band in a material.",
-                    unit: "eV",
-                    importance: "Helps identify whether a material is a conductor, semiconductor or insulator."
-                },
+            bandgap: {
+                name: "Band Gap",
+                apiName: "Band Gap",
+                description: "Energy difference between the valence band and conduction band in a material.",
+                unit: "eV",
+                importance: "Helps identify whether a material is a conductor, semiconductor or insulator."
+            },
 
-                formation: {
-                    name: "Formation Energy",
-                    description: "Energy change associated with forming a material from its constituent elements in their reference states.",
-                    unit: "eV/atom",
-                    importance: "Helps understand the thermodynamic stability of a material."
-                },
+            formation: {
+                name: "Formation Energy",
+                apiName: "Formation Energy",
+                description: "Energy change associated with forming a material from its constituent elements in their reference states.",
+                unit: "eV/atom",
+                importance: "Helps understand the thermodynamic stability of a material."
+            },
 
-                density: {
-                    name: "Density",
-                    description: "Mass of a material per unit volume.",
-                    unit: "g/cm³",
-                    importance: "Helps understand the compactness and physical characteristics of a material."
-                },
+            density: {
+                name: "Density",
+                apiName: "Density",
+                description: "Mass of a material per unit volume.",
+                unit: "g/cm³",
+                importance: "Helps understand the compactness and physical characteristics of a material."
+            },
 
-                total: {
-                    name: "Total Energy",
-                    description: "The calculated total electronic energy of a crystal structure.",
-                    unit: "eV",
-                    importance: "Helps compare the relative energy and stability of material structures."
-                },
+            total: {
+                name: "Total Energy",
+                apiName: "Total Energy",
+                description: "The calculated total electronic energy of a crystal structure.",
+                unit: "eV",
+                importance: "Helps compare the relative energy and stability of material structures."
+            },
 
-                oxidation: {
-                    name: "Oxidation State",
-                    description: "The formal charge assigned to an atom in a chemical compound.",
-                    unit: "Integer or charge (e.g. +2, -1)",
-                    importance: "Helps understand electron transfer and chemical composition."
+            oxidation: {
+                name: "Oxidation State",
+                apiName: "Oxidation State",
+                description: "The formal charge assigned to an atom in a chemical compound.",
+                unit: "Integer or charge (e.g. +2, -1)",
+                importance: "Helps understand electron transfer and chemical composition."
+            }
+
+        };
+
+        let experimentResults = [];
+
+        async function loadExperimentResults() {
+
+            const status = document.getElementById("apiStatus");
+
+            status.textContent = "Loading experiment results...";
+
+            try {
+
+                const response = await fetch(API_URL);
+
+                if (!response.ok) {
+                    throw new Error("Backend returned HTTP " + response.status);
                 }
 
-            };
+                const data = await response.json();
 
-            document.getElementById("propertyName").innerText =
-                properties[type].name;
+                experimentResults = data.results || [];
 
-            document.getElementById("description").innerText =
-                properties[type].description;
+                status.textContent =
+                    "Experiment results loaded successfully.";
 
-            document.getElementById("unit").innerText =
-                properties[type].unit;
+            } catch (error) {
 
-            document.getElementById("importance").innerText =
-                properties[type].importance;
+                console.error("Experiment API error:", error);
+
+                status.textContent =
+                    "Unable to load results. Check that the backend server is running.";
+
+            }
 
         }
+
+        function showProperty(type) {
+
+            const property = properties[type];
+
+            if (!property) return;
+
+            document.getElementById("propertyName").textContent =
+                property.name;
+
+            document.getElementById("description").textContent =
+                property.description;
+
+            document.getElementById("unit").textContent =
+                property.unit;
+
+            document.getElementById("importance").textContent =
+                property.importance;
+
+            displayResults(property.apiName);
+
+        }
+
+        function displayResults(propertyName) {
+
+            const table = document.getElementById("resultsTable");
+            const summary = document.getElementById("resultsSummary");
+            const bestModelText = document.getElementById("bestModel");
+
+            const filteredResults = experimentResults.filter(
+                result => result.property === propertyName
+            );
+
+            table.innerHTML = "";
+            bestModelText.textContent = "";
+
+            if (filteredResults.length === 0) {
+
+                table.innerHTML =
+                    '<tr><td colspan="4">No experiment results available.</td></tr>';
+
+                summary.textContent =
+                    "No results found for " + propertyName + ".";
+
+                return;
+            }
+
+            const first = filteredResults[0];
+
+            summary.textContent =
+                "Dataset Samples: " + first.dataset_samples.toLocaleString() +
+                " | Training Samples: " + first.training_samples.toLocaleString() +
+                " | Testing Samples: " + first.testing_samples.toLocaleString();
+
+            filteredResults.forEach(result => {
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    result.model,
+                    Number(result.MAE).toFixed(4),
+                    Number(result.RMSE).toFixed(4),
+                    Number(result.R2).toFixed(4)
+                ];
+
+                values.forEach(value => {
+
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+
+                });
+
+                table.appendChild(row);
+
+            });
+
+            const best = filteredResults.reduce(
+                (previous, current) =>
+                    current.R2 > previous.R2 ? current : previous
+            );
+
+            bestModelText.textContent =
+                "Highest R² score: " + best.model +
+                " (" + Number(best.R2).toFixed(4) + ")";
+
+        }
+
+        document.addEventListener("DOMContentLoaded", loadExperimentResults);
 
     </script>
 
 </body>
 </html>
+```

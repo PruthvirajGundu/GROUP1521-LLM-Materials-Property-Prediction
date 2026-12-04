@@ -1,15 +1,74 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>CRYSTAL AI - Data Size</title>
 
     <link rel="stylesheet" href="datasize.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .experiment-section {
+            margin: 35px 0;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .experiment-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .experiment-controls select {
+            padding: 10px;
+            min-width: 190px;
+            border-radius: 6px;
+        }
+
+        .experiment-chart {
+            position: relative;
+            width: 100%;
+            min-height: 350px;
+        }
+
+        .experiment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            min-width: 600px;
+        }
+
+        .experiment-table th,
+        .experiment-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .experiment-table th {
+            background: #182b49;
+            color: white;
+        }
+
+        .experiment-table tr:nth-child(even) {
+            background: #f3f5f8;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .experiment-status {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
 </head>
 
 <body>
@@ -24,58 +83,50 @@
         <h1>DATASET <span>SIZE</span></h1>
         <p class="subtitle">Crystal Material Dataset Analysis</p>
 
-        <!-- DATA CARDS -->
+        <!-- DATA SUMMARY -->
 
         <section class="cards">
 
             <div class="card">
                 <h3>Total Dataset Size</h3>
-                <h2>--</h2>
-                <p>Material Records</p>
+                <h2 id="totalSize">--</h2>
+                <p>Combined Property Records</p>
             </div>
 
             <div class="card">
                 <h3>Total Records</h3>
-                <h2>--</h2>
+                <h2 id="totalRecords">--</h2>
                 <p>Available Samples</p>
             </div>
 
             <div class="card">
                 <h3>Training Data</h3>
-                <h2>--</h2>
+                <h2 id="trainingData">--</h2>
                 <p>Training Samples</p>
             </div>
 
             <div class="card">
                 <h3>Testing Data</h3>
-                <h2>--</h2>
+                <h2 id="testingData">--</h2>
                 <p>Testing Samples</p>
             </div>
 
         </section>
 
-        <!-- CHARTS -->
+        <!-- DATASET CHARTS -->
 
         <section class="charts">
 
             <div class="chart-box">
                 <h2>Dataset Distribution</h2>
-
                 <canvas id="datasetChart"></canvas>
-
-                <p class="empty-message">
-                    Dataset information will appear here.
-                </p>
+                <p class="empty-message">Loading dataset information...</p>
             </div>
 
             <div class="chart-box">
                 <h2>Training vs Testing</h2>
-
                 <canvas id="splitChart"></canvas>
-
-                <p class="empty-message">
-                    Training and testing information will appear here.
-                </p>
+                <p class="empty-message">Loading training information...</p>
             </div>
 
         </section>
@@ -117,8 +168,428 @@
 
         </section>
 
+        <!-- DATA SIZE EXPERIMENT -->
+
+        <section class="experiment-section">
+
+            <h2>DATA SIZE EXPERIMENT</h2>
+
+            <p>
+                Compare model performance using different percentages
+                of the training dataset.
+            </p>
+
+            <div class="experiment-controls">
+
+                <select id="propertySelect">
+                    <option value="Band Gap">Band Gap</option>
+                    <option value="Formation Energy">Formation Energy</option>
+                    <option value="Density">Density</option>
+                    <option value="Total Energy">Total Energy</option>
+                    <option value="Oxidation State">Oxidation State</option>
+                </select>
+
+                <select id="metricSelect">
+                    <option value="R2">R² Score</option>
+                    <option value="MAE">MAE</option>
+                    <option value="RMSE">RMSE</option>
+                </select>
+
+            </div>
+
+            <div class="experiment-chart">
+                <canvas id="experimentChart"></canvas>
+            </div>
+
+            <h3>Detailed Experiment Results</h3>
+
+            <div class="table-container">
+
+                <table class="experiment-table">
+
+                    <thead>
+                        <tr>
+                            <th>Dataset Size</th>
+                            <th>Model</th>
+                            <th>Training Samples</th>
+                            <th>Testing Samples</th>
+                            <th>MAE</th>
+                            <th>RMSE</th>
+                            <th>R²</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="experimentTable">
+                        <tr>
+                            <td colspan="7">Loading experiment results...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="experiment-status" id="experimentStatus">
+                Loading experiment results...
+            </p>
+
+        </section>
+
     </main>
+
+    <script>
+
+        const API = "http://127.0.0.1:8000";
+
+        const propertyNames = [
+            "Band Gap",
+            "Formation Energy",
+            "Density",
+            "Total Energy",
+            "Oxidation State"
+        ];
+
+        const percentages = [10, 25, 50, 75, 100];
+
+        let experimentResults = [];
+        let experimentChart = null;
+        let datasetChart = null;
+        let splitChart = null;
+
+        // LOAD DATASET SUMMARY
+
+        async function loadDatasetInfo() {
+
+            try {
+
+                const response = await fetch(
+                    API + "/experiments/dataset-info"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Dataset API failed: " + response.status);
+                }
+
+                const data = await response.json();
+
+                document.getElementById("totalSize").textContent =
+                    data.total_records.toLocaleString();
+
+                document.getElementById("totalRecords").textContent =
+                    data.total_records.toLocaleString();
+
+                document.getElementById("trainingData").textContent =
+                    data.total_training.toLocaleString();
+
+                document.getElementById("testingData").textContent =
+                    data.total_testing.toLocaleString();
+
+                const propertyCards =
+                    document.querySelectorAll(".property-grid .property p");
+
+                propertyNames.forEach((name, index) => {
+
+                    const records = data.properties[name]?.records ?? 0;
+
+                    propertyCards[index].textContent =
+                        records.toLocaleString() + " Records";
+
+                });
+
+                document.querySelectorAll(".empty-message").forEach(
+                    element => element.style.display = "none"
+                );
+
+                if (datasetChart) datasetChart.destroy();
+                if (splitChart) splitChart.destroy();
+
+                datasetChart = new Chart(
+                    document.getElementById("datasetChart"),
+                    {
+                        type: "bar",
+
+                        data: {
+                            labels: propertyNames,
+
+                            datasets: [{
+                                label: "Dataset Records",
+
+                                data: propertyNames.map(
+                                    name => data.properties[name]?.records ?? 0
+                                )
+                            }]
+                        },
+
+                        options: {
+                            responsive: true,
+
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                );
+
+                splitChart = new Chart(
+                    document.getElementById("splitChart"),
+                    {
+                        type: "doughnut",
+
+                        data: {
+                            labels: ["Training Data", "Testing Data"],
+
+                            datasets: [{
+                                data: [
+                                    data.total_training,
+                                    data.total_testing
+                                ]
+                            }]
+                        },
+
+                        options: {
+                            responsive: true
+                        }
+                    }
+                );
+
+            } catch (error) {
+
+                console.error("Dataset loading error:", error);
+
+                document.querySelectorAll(".empty-message").forEach(
+                    element => {
+                        element.textContent =
+                            "Unable to load dataset information.";
+                    }
+                );
+
+            }
+
+        }
+
+        // LOAD DATA SIZE EXPERIMENT RESULTS
+
+        async function loadExperimentResults() {
+
+            const status =
+                document.getElementById("experimentStatus");
+
+            try {
+
+                const response = await fetch(
+                    API + "/experiments/data-size"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Experiment API failed: " + response.status);
+                }
+
+                const data = await response.json();
+
+                experimentResults = data.results || [];
+
+                if (experimentResults.length === 0) {
+                    throw new Error("No experiment results found.");
+                }
+
+                status.textContent =
+                    "Data size experiment results loaded successfully.";
+
+                updateExperiment();
+
+            } catch (error) {
+
+                console.error("Experiment loading error:", error);
+
+                status.textContent =
+                    "Unable to load experiment results. Check backend.";
+
+                document.getElementById("experimentTable").innerHTML =
+                    '<tr><td colspan="7">Experiment results unavailable.</td></tr>';
+
+            }
+
+        }
+
+        // UPDATE CHART AND TABLE
+
+        function updateExperiment() {
+
+            const property =
+                document.getElementById("propertySelect").value;
+
+            const metric =
+                document.getElementById("metricSelect").value;
+
+            const filtered = experimentResults.filter(
+                result => result.property === property
+            );
+
+            const models = [
+                "Random Forest",
+                "XGBoost",
+                "Neural Network"
+            ];
+
+            const table =
+                document.getElementById("experimentTable");
+
+            table.innerHTML = "";
+
+            if (filtered.length === 0) {
+
+                table.innerHTML =
+                    '<tr><td colspan="7">No results available.</td></tr>';
+
+                return;
+            }
+
+            // CREATE TABLE
+
+            percentages.forEach(percentage => {
+
+                models.forEach(model => {
+
+                    const result = filtered.find(
+                        item =>
+                            item.data_percentage === percentage &&
+                            item.model === model
+                    );
+
+                    if (!result) return;
+
+                    const row = document.createElement("tr");
+
+                    const values = [
+                        percentage + "%",
+                        model,
+                        result.training_samples.toLocaleString(),
+                        result.testing_samples.toLocaleString(),
+                        Number(result.MAE).toFixed(4),
+                        Number(result.RMSE).toFixed(4),
+                        Number(result.R2).toFixed(4)
+                    ];
+
+                    values.forEach(value => {
+
+                        const cell = document.createElement("td");
+
+                        cell.textContent = value;
+
+                        row.appendChild(cell);
+
+                    });
+
+                    table.appendChild(row);
+
+                });
+
+            });
+
+            // CREATE LINE CHART
+
+            const datasets = models.map(model => {
+
+                return {
+
+                    label: model,
+
+                    data: percentages.map(percentage => {
+
+                        const result = filtered.find(
+                            item =>
+                                item.data_percentage === percentage &&
+                                item.model === model
+                        );
+
+                        return result ? Number(result[metric]) : null;
+
+                    }),
+
+                    tension: 0.3
+                };
+
+            });
+
+            if (experimentChart) {
+                experimentChart.destroy();
+            }
+
+            experimentChart = new Chart(
+                document.getElementById("experimentChart"),
+                {
+                    type: "line",
+
+                    data: {
+                        labels: percentages.map(value => value + "%"),
+
+                        datasets: datasets
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            title: {
+                                display: true,
+
+                                text:
+                                    property + " - " + metric +
+                                    " vs Dataset Size"
+                            }
+                        },
+
+                        scales: {
+
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: "Training Dataset Percentage"
+                                }
+                            },
+
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: metric === "R2"
+                                        ? "R² Score"
+                                        : metric
+                                }
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+        }
+
+        // PROPERTY AND METRIC SELECTION
+
+        document.getElementById("propertySelect")
+            .addEventListener("change", updateExperiment);
+
+        document.getElementById("metricSelect")
+            .addEventListener("change", updateExperiment);
+
+        // START BOTH API REQUESTS
+
+        document.addEventListener("DOMContentLoaded", () => {
+
+            loadDatasetInfo();
+
+            loadExperimentResults();
+
+        });
+
+    </script>
 
 </body>
 </html>
-```

@@ -28,7 +28,7 @@ RANDOM_STATE = 42
 DATA_SIZES = [10, 25, 50, 75, 100]
 
 PROPERTIES = {
-    "Band Gap": ("band_gap_features.csv", "band_gap", "features"),
+    "Band Gap": ("mp20_features.csv", "band_gap", "features"),
     "Formation Energy": ("mp20_features.csv", "formation_energy", "features"),
     "Density": ("density_dataset.csv", "density", "composition"),
     "Oxidation State": ("oxidation_state_dataset.csv", "oxidation_state_target", "composition"),
