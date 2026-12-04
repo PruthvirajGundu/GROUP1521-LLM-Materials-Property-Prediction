@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRYSTAL AI - Property Type</title>
+    <link rel="stylesheet" href="property.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>✦ CRYSTAL <span>AI</span></h2>
+    </nav>
+
+    <section class="container">
+
+        <h1>PROPERTY TYPE</h1>
+        <p class="subtitle">Explore Different Material Properties</p>
+
+        <div class="property-buttons">
+
+            <button onclick="showProperty('bandgap')">Band Gap</button>
+
+            <button onclick="showProperty('formation')">Formation Energy</button>
+
+            <button onclick="showProperty('density')">Density</button>
+
+            <button onclick="showProperty('total')">Total Energy</button>
+
+            <button onclick="showProperty('oxidation')">Oxidation State</button>
+
+        </div>
+
+        <div class="info-box" id="infoBox">
+
+            <h2 id="propertyName">Select a Property</h2>
+
+            <p id="description">
+                Click any property button to explore its details.
+            </p>
+
+            <p><b>Unit:</b> <span id="unit">---</span></p>
+
+            <p><b>Importance:</b> <span id="importance">---</span></p>
+
+        </div>
+
+    </section>
+
+    <script>
+
+        function showProperty(type) {
+
+            const properties = {
+
+                bandgap: {
+                    name: "Band Gap",
+                    description: "Energy difference between the valence band and conduction band in a material.",
+                    unit: "eV",
+                    importance: "Helps identify whether a material is a conductor, semiconductor or insulator."
+                },
+
+                formation: {
+                    name: "Formation Energy",
+                    description: "Energy change associated with forming a material from its constituent elements in their reference states.",
+                    unit: "eV/atom",
+                    importance: "Helps understand the thermodynamic stability of a material."
+                },
+
+                density: {
+                    name: "Density",
+                    description: "Mass of a material per unit volume.",
+                    unit: "g/cm³",
+                    importance: "Helps understand the compactness and physical characteristics of a material."
+                },
+
+                total: {
+                    name: "Total Energy",
+                    description: "The calculated total electronic energy of a crystal structure.",
+                    unit: "eV",
+                    importance: "Helps compare the relative energy and stability of material structures."
+                },
+
+                oxidation: {
+                    name: "Oxidation State",
+                    description: "The formal charge assigned to an atom in a chemical compound.",
+                    unit: "Integer or charge (e.g. +2, -1)",
+                    importance: "Helps understand electron transfer and chemical composition."
+                }
+
+            };
+
+            document.getElementById("propertyName").innerText =
+                properties[type].name;
+
+            document.getElementById("description").innerText =
+                properties[type].description;
+
+            document.getElementById("unit").innerText =
+                properties[type].unit;
+
+            document.getElementById("importance").innerText =
+                properties[type].importance;
+
+        }
+
+    </script>
+
+</body>
+</html>
